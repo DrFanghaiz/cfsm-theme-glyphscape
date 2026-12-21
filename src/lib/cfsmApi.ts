@@ -17,7 +17,7 @@ export type ProxySnapshot = {
   }[]
   proxies: {
     id: string; alias: string; provider: string; status: string; countryCode?: string; city?: string
-    networkType?: string; asn?: number | string; asnType?: string; daysRemaining?: number | null
+    networkType?: string; asn?: number | string; asnType?: string | null; asnOrg?: string | null; daysRemaining?: number | null
     purityLevel?: "clean" | "caution" | "risk" | "unknown"; purityFlags?: string[]
     samples: ProxySample[]; latencyMs: number | null; availabilityPct: number | null
   }[]

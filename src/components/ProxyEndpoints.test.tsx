@@ -51,6 +51,19 @@ it("renders three read-only cards and follows both ping preferences without refe
   expect(request).toHaveBeenCalledTimes(1)
   expect(request).toHaveBeenCalledWith("/api/proxies/public", expect.objectContaining({ credentials: "omit" }))
 })
+it("keeps product, ASN operator and network class distinct", async () => {
+  request.mockResolvedValue(Response.json({ ...snapshot, proxies: [
+    { ...snapshot.proxies[0], networkType: "DEDICATED_STATIC_ISP", asn: 22773, asnOrg: "Cox Communications Inc.", asnType: "isp" },
+    { ...snapshot.proxies[1], networkType: "RESIDENTIAL_STATIC", asn: "AS6079", asnOrg: "RCN", asnType: "isp" },
+  ] }))
+  await render()
+  const cards = host.querySelectorAll('[data-slot="card"]')
+  expect(cards[0].textContent).toContain("独享静态住宅")
+  expect(cards[0].textContent).toContain("AS22773 · Cox Communications Inc. · ISP")
+  expect(cards[1].textContent).not.toContain("独享")
+  expect(cards[1].textContent).toContain("AS6079 · RCN · ISP")
+})
+
 it("shows stale data and expiry thresholds", async () => {
   request.mockResolvedValue(Response.json(snapshot))
   await render()

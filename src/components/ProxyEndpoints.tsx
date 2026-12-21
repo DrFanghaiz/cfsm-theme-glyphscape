@@ -72,8 +72,11 @@ export function ProxyEndpoints({ aliases, onSnapshot }: {
           const [label, tone] = purity[p.purityLevel ?? "unknown"]
           const online = p.status === "online"
           const offline = p.status === "offline"
-          const network = p.networkType === "RESIDENTIAL_STATIC" ? "Static Res" :
-            p.networkType === "STATIC_ISP" ? "Static ISP" : p.networkType && p.networkType !== "unknown" ? p.networkType : t("类型未知")
+          const network = p.networkType === "DEDICATED_STATIC_ISP" ? t("独享静态住宅") :
+            p.networkType === "RESIDENTIAL_STATIC" || p.networkType === "STATIC_ISP" ? t("静态住宅") :
+            p.networkType && p.networkType !== "unknown" ? p.networkType : t("类型未知")
+          const asn = p.asn ? "AS" + String(p.asn).replace(/^AS/i, "") : "—"
+          const networkClass = p.asnType?.toLowerCase() === "isp" ? "ISP" : p.asnType
           return (
             <Card key={p.id} className="min-w-0 flex-col gap-3 bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -89,7 +92,7 @@ export function ProxyEndpoints({ aliases, onSnapshot }: {
               <ProxyPing samples={p.samples} latest={online || offline ? p.latencyMs : undefined} availability={p.availabilityPct} />
               <div className="mt-auto space-y-2 border-t pt-3 text-xs text-muted-foreground">
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span>{[p.asn ? "AS" + String(p.asn).replace(/^AS/i, "") : "—", vendor?.note, p.asnType].filter(Boolean).join(" · ")}</span>
+                  <span className="min-w-0 flex-1">{[asn, p.asnOrg || vendor?.note, networkClass].filter(Boolean).join(" · ")}</span>
                   <span className={cn("rounded-md px-1.5 py-0.5 text-[11px]", tone)} data-tip={p.purityFlags?.join(" · ") || undefined}>{label}</span>
                 </div>
                 <div className="tnum flex flex-wrap gap-1 text-[11px]">

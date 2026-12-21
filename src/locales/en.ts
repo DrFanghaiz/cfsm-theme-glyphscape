@@ -278,6 +278,8 @@ const en: Record<string, string> = {
   "高风险": "High risk",
   "需留意": "Caution",
   "纯净度未知": "Risk unknown",
+  "独享静态住宅": "Dedicated Static Residential",
+  "静态住宅": "Static Residential",
   "类型未知": "Type unknown",
   "数据陈旧": "Stale",
   "更新于 {n} 分钟前": "Updated {n} min ago",
