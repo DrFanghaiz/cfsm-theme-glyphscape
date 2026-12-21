@@ -173,8 +173,16 @@ export function hydrateConfig(siteConfig: SiteConfig | null): Config {
 export async function persistConfigToServer(
   cfg: Config,
   siteConfig: SiteConfig | null,
-  baseUrl?: string
+  baseUrl?: string,
+  aliases?: Record<string, string>
 ) {
-  const payload: GlyphscapeThemeOptions = { ...cfg }
+  const payload: GlyphscapeThemeOptions = { ...siteConfig?.theme_options }
+  if (aliases !== undefined) {
+    if (!siteConfig?.authorization) throw new Error('unauthorized')
+    if (Object.keys(aliases).length) payload.proxy_aliases = aliases
+    else delete payload.proxy_aliases
+  } else {
+    Object.assign(payload, cfg)
+  }
   return saveThemeOptions(payload, Boolean(siteConfig?.turnstile_enabled), baseUrl)
 }

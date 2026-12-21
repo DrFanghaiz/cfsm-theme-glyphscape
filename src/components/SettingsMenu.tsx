@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Check, GripVertical, SlidersHorizontal } from "lucide-react"
 import { ALL_PROBES, AUTO_PROBES, availableProbes, isProbeKey, probeTerms } from "@/components/CardPing"
 import type { Node as MonitorNode } from "@/lib/api"
+import type { ProxySnapshot } from "@/lib/cfsmApi"
 import type { Config } from "@/lib/config"
 import { LANG_LABELS, LANGS, t, tk, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -421,6 +422,8 @@ export function SettingsMenu({
   config,
   nodes,
   authorized,
+  proxies,
+  aliases,
   onUpdate,
   onSaveServer,
   onResetLocal,
@@ -432,8 +435,10 @@ export function SettingsMenu({
   /** The nodes on the page, for the probes the line picker offers. */
   nodes: readonly MonitorNode[]
   authorized: boolean
+  proxies?: ProxySnapshot["proxies"]
+  aliases?: Record<string, string>
   onUpdate: (patch: Partial<Config>) => void
-  onSaveServer: () => Promise<{ ok: boolean; message: string }>
+  onSaveServer: (aliases?: Record<string, string>) => Promise<{ ok: boolean; message: string }>
   onResetLocal: () => void
   /** The visitor's own language choice (`language_preference`), null when following the site. */
   lang: Lang | null
@@ -479,12 +484,14 @@ export function SettingsMenu({
   // Worked out only while the panel shows; the nodes change every second.
   const probes = phase === "closed" ? [] : availableProbes(nodes)
 
-  const handleSave = async () => {
+  const handleSave = async (nextAliases?: Record<string, string>) => {
     setSaving(true)
     setNotice(null)
     try {
-      const res = await onSaveServer()
+      const res = await onSaveServer(nextAliases)
       setNotice(res.message)
+    } catch {
+      setNotice(tk("保存失败（需要管理员权限）"))
     } finally {
       setSaving(false)
     }
@@ -638,6 +645,36 @@ export function SettingsMenu({
             {switches([["pond_feed", tk("池塘点击撒鱼食")]])}
           </div>
 
+          {authorized && proxies && proxies.length > 0 && (
+            <details className="mt-3 border-t pt-3 text-xs">
+              <summary className="cursor-pointer font-medium">{t("代理别名")}</summary>
+              <form className="mt-2 space-y-2" onSubmit={event => {
+                event.preventDefault()
+                const fields = new FormData(event.currentTarget)
+                const next = new Map(Object.entries(aliases ?? {}))
+                for (const { id } of proxies) {
+                  const name = String(fields.get(id) ?? "").trim()
+                  if (name) next.set(id, name)
+                  else next.delete(id)
+                }
+                void handleSave(Object.fromEntries(next))
+              }}>
+                <p className="text-[11px] text-muted-foreground">{t("全站可见，留空恢复原名。请勿填写敏感信息。")}</p>
+                {proxies.map(p => (
+                  <label key={p.id} className="block space-y-1">
+                    <span className="block text-[11px] text-muted-foreground">{[p.alias, p.city].filter(Boolean).join(" · ")}</span>
+                    <input name={p.id} defaultValue={aliases?.[p.id] ?? ""} placeholder={p.alias} maxLength={32}
+                      disabled={saving} autoComplete="off" onChange={() => setNotice(null)}
+                      className="h-8 w-full rounded-md border bg-background px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                  </label>
+                ))}
+                <button type="submit" disabled={saving}
+                  className="h-8 w-full cursor-pointer rounded-md bg-secondary font-medium hover:bg-muted disabled:opacity-50">
+                  {t("保存别名")}
+                </button>
+              </form>
+            </details>
+          )}
           {authorized && (
             <Item i={row++}>
               <div className="mt-3 border-t pt-3">

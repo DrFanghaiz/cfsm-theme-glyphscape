@@ -12,7 +12,10 @@ function Days({ days }: { days?: number | null }) {
   </span>
 }
 
-export function ProxyEndpoints() {
+export function ProxyEndpoints({ aliases, onSnapshot }: {
+  aliases?: Record<string, string>
+  onSnapshot?: (snapshot: ProxySnapshot | null) => void
+} = {}) {
   const [snapshot, setSnapshot] = useState<ProxySnapshot | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -22,6 +25,7 @@ export function ProxyEndpoints() {
         const data = await fetchProxySnapshot(controller.signal).catch(() => null)
         if (controller.signal.aborted) return
         setSnapshot(data)
+        onSnapshot?.(data)
       }
       timer = window.setTimeout(refresh, 120_000)
     }
@@ -30,7 +34,7 @@ export function ProxyEndpoints() {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [])
+  }, [onSnapshot])
   if (!snapshot) return null
 
   const { updatedAt, providers, proxies } = snapshot
@@ -75,7 +79,7 @@ export function ProxyEndpoints() {
               <div className="flex flex-wrap items-center gap-2">
                 <span role="status" aria-label={online ? t("在线") : offline ? t("离线") : t("未采样")}
                   className={cn("size-2 rounded-full", online ? "bg-online" : offline ? "bg-hot" : "bg-muted-foreground")} />
-                <h3 className="text-sm font-semibold">{p.alias}</h3>
+                <h3 className="min-w-0 text-sm font-semibold">{(typeof aliases?.[p.id] === "string" && aliases[p.id].trim()) || p.alias}</h3>
                 <span className={cn("ml-auto", badge)}>{vendor?.name ?? p.provider}</span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">

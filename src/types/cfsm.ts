@@ -147,6 +147,7 @@ export interface HistoryMetricRow extends Partial<Server> {
 }
 
 export interface GlyphscapeThemeOptions {
+  proxy_aliases?: Record<string, string>
   notice?: string
   show_summary?: boolean
   show_globe?: boolean

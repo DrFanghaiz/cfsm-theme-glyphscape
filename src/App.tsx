@@ -16,7 +16,7 @@ import { TipLayer } from "@/components/Tip"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCfsmNodes, type Node } from "@/lib/api"
-import { loadSiteConfigsOnce, verifyTurnstileToken, type SiteConfigEntry } from "@/lib/cfsmApi"
+import { loadSiteConfigsOnce, verifyTurnstileToken, type ProxySnapshot, type SiteConfigEntry } from "@/lib/cfsmApi"
 import { getAdminEntryUrl, getApiBases } from "@/lib/cfsmConfig"
 import { t, tk, useLanguage } from "@/lib/i18n"
 import {
@@ -278,6 +278,7 @@ export default function App() {
   const [wsTimedOut, setWsTimedOut] = useState(false)
   const [wsPausedByTimeout, setWsPausedByTimeout] = useState(false)
 
+  const [proxySnapshot, setProxySnapshot] = useState<ProxySnapshot | null>(null)
   const [config, setConfig] = useState<Config>(() => sanitizeConfig(DEFAULTS))
 
   const applySiteEntries = useCallback((entries: SiteConfigEntry[]) => {
@@ -518,9 +519,10 @@ export default function App() {
     })
   }, [])
 
-  const handleSaveServerConfig = useCallback(async () => {
+  const handleSaveServerConfig = useCallback(async (aliases?: Record<string, string>) => {
+    if (!primaryConfig?.authorization) return { ok: false, message: tk("保存失败（需要管理员权限）") }
     const primaryBase = getApiBases()[0]
-    const res = await persistConfigToServer(config, primaryConfig, primaryBase)
+    const res = await persistConfigToServer(config, primaryConfig, primaryBase, aliases)
     if (res.status === 200 && res.data) {
       const savedOpts = res.data.theme_options
       setSites((prev) =>
@@ -643,7 +645,9 @@ export default function App() {
                 <SettingsMenu
                   config={config}
                   nodes={nodes ?? NO_NODES}
-                  authorized={authorized}
+                  authorized={Boolean(primaryConfig?.authorization)}
+                  proxies={open === null ? proxySnapshot?.proxies : undefined}
+                  aliases={primaryConfig?.theme_options?.proxy_aliases}
                   onUpdate={updateLocalConfig}
                   onSaveServer={handleSaveServerConfig}
                   onResetLocal={handleResetLocalConfig}
@@ -764,7 +768,7 @@ export default function App() {
                     view={layout}
                     onView={setLayout}
                   />
-                  <ProxyEndpoints />
+                  <ProxyEndpoints aliases={primaryConfig?.theme_options?.proxy_aliases} onSnapshot={setProxySnapshot} />
                 </>
               )}
             </>
