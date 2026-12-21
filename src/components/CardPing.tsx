@@ -4,6 +4,7 @@ import { InIcon, OutIcon } from "@/components/icons"
 import { RouteBadge, RouteStrip } from "@/components/RouteBadge"
 import { evenGrain, nodeThroughput, SPEED_GAP, type Node } from "@/lib/api"
 import { getCfsmCarriers, isProbeHiddenValue } from "@/lib/cfsmAdapter"
+import type { ProxySample } from "@/lib/cfsmApi"
 import { rate } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { availabilityBlockTier, computeProbeAvailability, blockTier, MID_MS, SLOW_MS } from "@/lib/latency"
@@ -957,7 +958,7 @@ export function alignProbeLineForBlocks(line: ProbeLine, lastSeenSec: number): P
 
 /** Latest reading plus a loss marker (`丢` for a loss timeout, `n%` from 1 %). */
 function LatestValue({ line, value = line.latest, showLoss = true, tight = false }: {
-  line: ProbeLine
+  line: Pick<ProbeLine, "latest" | "loss" | "availability">
   value?: number | null
   showLoss?: boolean
   /** `12ms` rather than `12 ms`, for the half-width cells of the 2 × 2 grid. */
@@ -1137,6 +1138,32 @@ function ProbeBlocks({ line, realtimeOnly, summary, className }: { line: ProbeLi
         </span>
       ))}
     </span>
+  )
+}
+
+export function ProxyPing({ samples, latest, availability }: {
+  samples: ProxySample[]; latest: ProbeLine["latest"]; availability: number | null
+}) {
+  const { metric } = useContext(PingConfig)
+  const recent = samples.slice(-20)
+  const typical = median(recent.flatMap(s => s.ok && s.latencyMs != null ? [s.latencyMs] : []))
+  const label = t("近 {n} 小时连通可用率", { n: 2 }) + " " + (availability == null ? "—" : availability + "%")
+  const legend = metric === "latency" ? toneLegend() : t("绿 连通 · 红 失败 · 灰 未采样")
+  return (
+    <div className="flex items-center gap-3 text-xs">
+      <span role="img" aria-label={label + " · " + legend} className="flex h-3 min-w-0 flex-1 gap-px">
+        {Array.from({ length: 20 }, (_, i) => {
+          const sample = recent[i + recent.length - 20]
+          const value = !sample ? undefined : sample.ok ? sample.latencyMs ?? undefined : null
+          const tier = metric === "latency" ? blockTier(value, typical) : availabilityBlockTier(value, sample?.ok ? 0 : undefined)
+          const tip = sample ? hhmm(sample.ts) + " · " + ms(value) : t("未采样")
+          return <span key={i} className={cn("flex-1 rounded-[1px]", shade(tier))} data-tip={tip + "\n" + label + "\n" + legend} />
+        })}
+      </span>
+      <span className={cn("tnum whitespace-nowrap", latencyTone(latest))} data-tip={label}>
+        <LatestValue line={{ latest, availability, loss: undefined }} />
+      </span>
+    </div>
   )
 }
 

@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState"
 import { BackIcon, DoorIcon, RippleIcon, SearchIcon } from "@/components/icons"
 import { Hero } from "@/components/Hero"
 import { NodeHead } from "@/components/NodeCard"
+import { ProxyEndpoints } from "@/components/ProxyEndpoints"
 import { NodeList } from "@/components/NodeList"
 import { SceneStage } from "@/components/SceneStage"
 import { SettingsMenu } from "@/components/SettingsMenu"
@@ -742,26 +743,29 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <NodeList
-                  nodes={sorted}
-                  groups={view.groups}
-                  ungrouped={view.ungrouped}
-                  group={view.group}
-                  shown={view.shown}
-                  counts={view.counts}
-                  filters={filters}
-                  onFilters={setFilters}
-                  onOpen={go}
-                  onPrefetch={prefetchDetail}
-                  toolbar={config.show_toolbar}
-                  showGroups={config.show_groups}
-                  price={config.show_price}
-                  ping={config.show_ping}
-                  rates={rates}
-                  primary={primary}
-                  view={layout}
-                  onView={setLayout}
-                />
+                <>
+                  <NodeList
+                    nodes={sorted}
+                    groups={view.groups}
+                    ungrouped={view.ungrouped}
+                    group={view.group}
+                    shown={view.shown}
+                    counts={view.counts}
+                    filters={filters}
+                    onFilters={setFilters}
+                    onOpen={go}
+                    onPrefetch={prefetchDetail}
+                    toolbar={config.show_toolbar}
+                    showGroups={config.show_groups}
+                    price={config.show_price}
+                    ping={config.show_ping}
+                    rates={rates}
+                    primary={primary}
+                    view={layout}
+                    onView={setLayout}
+                  />
+                  <ProxyEndpoints />
+                </>
               )}
             </>
           )}

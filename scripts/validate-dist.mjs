@@ -31,6 +31,7 @@ console.log('✓ default icon check passed')
 const ALLOWED_ENDPOINTS = new Set([
   '/api/config',
   '/api/servers',
+  '/api/proxies/public',
   '/api/server',
   '/api/history/all',
   '/api/ws',

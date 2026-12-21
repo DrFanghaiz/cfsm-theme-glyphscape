@@ -8,6 +8,31 @@ import type {
 import { getApiBases } from './cfsmConfig'
 import { clearTurnstileCache, httpRequest, setTurnstileToken, type RequestOptions } from './cfsmHttp'
 
+export type ProxySample = { ts: number; ok: boolean; latencyMs: number | null }
+export type ProxySnapshot = {
+  updatedAt: number | string
+  providers: {
+    id: string; name: string; status: string; bandwidthUsedPct?: number | null
+    requestSuccessRate?: number | null; daysRemaining?: number | null; note?: string
+  }[]
+  proxies: {
+    id: string; alias: string; provider: string; status: string; countryCode?: string; city?: string
+    networkType?: string; asn?: number | string; asnType?: string; daysRemaining?: number | null
+    purityLevel?: "clean" | "caution" | "risk" | "unknown"; purityFlags?: string[]
+    samples: ProxySample[]; latencyMs: number | null; availabilityPct: number | null
+  }[]
+}
+
+// Optional same-origin KV feed. Never send monitor credentials or trigger its auth recovery.
+export async function fetchProxySnapshot(signal: AbortSignal): Promise<ProxySnapshot | null> {
+  const res = await fetch("/api/proxies/public", { credentials: "omit", redirect: "error", signal })
+  if (!res.ok) return null
+  const data = await res.json()
+  return data?.schemaVersion === 1 && Array.isArray(data.providers) && Array.isArray(data.proxies)
+    && data.proxies.length && data.proxies.every((p: ProxySnapshot["proxies"][number]) => Array.isArray(p?.samples))
+    ? data : null
+}
+
 export const ALLOWED_HISTORY_HOURS = [0.167, 0.5, 1, 6, 12, 24, 48, 96, 168] as const
 export type AllowedHours = (typeof ALLOWED_HISTORY_HOURS)[number]
 
