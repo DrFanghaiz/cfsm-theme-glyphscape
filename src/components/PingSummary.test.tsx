@@ -5,7 +5,7 @@ import type { PingLayout, ProbeLine } from "@/components/CardPing"
 import type { Server } from "@/types/cfsm"
 
 const line = (key: string, name: string, latest: number | null | undefined, loss: number | null | undefined = undefined): ProbeLine => ({
-  id: 0, key, name, latest, loss, slots: [], slotTimes: [], series: [], typical: null,
+  id: 0, key, name, latest, loss, availability: null, lossSlots: [], slots: [], slotTimes: [], series: [], typical: null,
 })
 
 // The issue's case: eight v4/v6 lines, one with loss, ordered v4 left / v6 right.

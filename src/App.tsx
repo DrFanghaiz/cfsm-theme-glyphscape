@@ -450,6 +450,8 @@ export default function App() {
       probes: config.ping_probes,
       layout: config.ping_layout,
       hours: primaryConfig?.latency_window?.hours ?? 2,
+      metric: config.ping_block_metric,
+      showAvailability: config.show_ping_availability,
       style: config.ping_style,
       // `auto` only fills the slot when some card actually has latency to line up with.
       emptyMode:
@@ -458,7 +460,7 @@ export default function App() {
           : config.empty_ping_mode,
       ghostLines: probeLines || 3,
     }),
-    [config.show_ping, config.ping_probes, config.ping_layout, config.ping_style, config.empty_ping_mode, probeLines, primaryConfig?.latency_window?.hours],
+    [config.ping_block_metric, config.show_ping_availability, config.show_ping, config.ping_probes, config.ping_layout, config.ping_style, config.empty_ping_mode, probeLines, primaryConfig?.latency_window?.hours],
   )
 
   const [filters, setFilters] = useState<Filters>(() => {

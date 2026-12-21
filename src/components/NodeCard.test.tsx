@@ -35,6 +35,37 @@ describe("NodeCard traffic reset", () => {
     vi.unstubAllGlobals()
   })
 
+  it("renders 20 samples, availability colors and the original latency mode", async () => {
+    const { CardPing, PingConfig } = await import("@/components/CardPing")
+    const host = document.createElement("div")
+    const root = dom.createRoot(host)
+    const draw = (ping: number | null, loss: number, metric: "availability" | "latency", showAvailability = true) => {
+      const node = adapter.serverToNode(raw({
+        ping_ct: ping, loss_ct: loss,
+        ping: [{ ts: 1700000000, ct: ping }], loss: [{ ts: 1700000000, ct: loss }],
+      }))
+      act(() => root.render(
+        <PingConfig value={{ show: true, probes: "", layout: "rows", style: "blocks", emptyMode: "compact", metric, showAvailability }}>
+          <CardPing node={node} />
+        </PingConfig>
+      ))
+      const blocks = host.querySelector('[role="img"]')!
+      expect(blocks.children).toHaveLength(20)
+      return blocks.lastElementChild!.firstElementChild!.className
+    }
+    expect(draw(267, 0, "availability")).toContain("bg-online")
+    expect(host.textContent).toContain("267 ms · 100%")
+    expect(draw(752, 33, "availability")).toContain("bg-hot")
+    expect(host.querySelector(".text-hot .text-hot")?.textContent).toBe("67%")
+    expect(draw(267, 3, "availability")).toContain("bg-warn")
+    expect(host.querySelector(".text-warn")?.textContent).toBe("97%")
+    expect(draw(null, 100, "availability")).toContain("bg-hot")
+    expect(host.textContent).toContain("· 0%")
+    expect(draw(267, 0, "latency", false)).toContain("bg-hot")
+    expect(host.textContent).not.toContain("%")
+    act(() => root.unmount())
+  })
+
   const mount = () => {
     const host = document.createElement("div")
     document.body.append(host)

@@ -15,6 +15,8 @@ export type Config = {
   live_rates: boolean
   show_ping: boolean
   ping_probes: string
+  ping_block_metric: 'availability' | 'latency'
+  show_ping_availability: boolean
   ping_style: 'blocks' | 'chart' | 'compact'
   /** `auto`: `info` when some node shows latency, `compact` when none does. */
   empty_ping_mode: 'auto' | 'compact' | 'info' | 'placeholder'
@@ -40,6 +42,8 @@ export const DEFAULTS: Config = {
   live_rates: true,
   show_ping: true,
   ping_probes: '',
+  ping_block_metric: 'availability',
+  show_ping_availability: true,
   ping_style: 'blocks',
   empty_ping_mode: 'auto',
   ping_layout: 'rows',
@@ -116,6 +120,8 @@ export function sanitizeConfig(raw: Record<string, unknown> | undefined | null):
     live_rates: boolOrDefault(src.live_rates, DEFAULTS.live_rates),
     show_ping: boolOrDefault(src.show_ping, DEFAULTS.show_ping),
     ping_probes: strOrDefault(src.ping_probes, DEFAULTS.ping_probes),
+    ping_block_metric: src.ping_block_metric === 'latency' ? 'latency' : DEFAULTS.ping_block_metric,
+    show_ping_availability: boolOrDefault(src.show_ping_availability, DEFAULTS.show_ping_availability),
     ping_style: normalizePingStyle(src.ping_style),
     empty_ping_mode: normalizeEmptyPingMode(src.empty_ping_mode),
     ping_layout: normalizePingLayout(src.ping_layout),

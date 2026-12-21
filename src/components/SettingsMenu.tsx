@@ -578,7 +578,15 @@ export function SettingsMenu({
             </Item>
 
             <Heading i={row++}>{t("三网延迟")}</Heading>
-            {switches([["show_ping", tk("显示三网延迟")]])}
+            {switches([["show_ping", tk("显示三网延迟")], ["show_ping_availability", tk("显示连通可用率")]])}
+            <Item i={row++}>
+              <Segmented
+                label={t("色块着色")}
+                value={config.ping_block_metric}
+                items={[["availability", t("可用性着色")], ["latency", t("延迟着色")]]}
+                onChange={(val) => onUpdate({ ping_block_metric: val })}
+              />
+            </Item>
             <Item i={row++}>
               <Segmented
                 label={t("延迟样式")}

@@ -160,6 +160,8 @@ export interface GlyphscapeThemeOptions {
   live_rates?: boolean
   show_ping?: boolean
   ping_probes?: string
+  ping_block_metric?: 'availability' | 'latency'
+  show_ping_availability?: boolean
   ping_style?: 'blocks' | 'chart' | 'compact'
   empty_ping_mode?: 'auto' | 'compact' | 'info' | 'placeholder'
   ping_layout?: 'rows' | 'grid'

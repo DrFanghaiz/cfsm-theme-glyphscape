@@ -33,3 +33,31 @@ export function blockTier(v: number | null | undefined, typical: number | null):
   if (v >= MID_MS) return share >= 1.5 && over >= 50 ? { tone: "hot", depth: 2 } : { tone: "warn", depth }
   return share >= 1.8 && over >= 30 ? { tone: "warn", depth: 2 } : { tone: "ok", depth }
 }
+
+type Sample = number | null | undefined
+
+export function availabilityBlockTier(ping: Sample, loss: Sample): { tone: Tone; depth: Depth } {
+  if (ping === null || (typeof loss === "number" && loss >= 100)) return { tone: "timeout", depth: 2 }
+  if (typeof loss === "number" && loss >= 20) return { tone: "hot", depth: 2 }
+  if (typeof loss === "number" && loss >= 1) return { tone: "warn", depth: loss >= 10 ? 2 : 1 }
+  if (!Number.isFinite(ping) && !Number.isFinite(loss)) return { tone: "none", depth: 0 }
+  return { tone: "ok", depth: 1 }
+}
+
+function sampleAvailability(ping: Sample, loss: Sample) {
+  if (typeof loss === "number" && loss >= 0 && loss <= 100) return 100 - loss
+  return ping === null ? 0 : Number.isFinite(ping) ? 100 : null
+}
+
+export function computeProbeAvailability(pings: Sample[], losses: Sample[], latestPing: Sample, latestLoss: Sample) {
+  let total = 0
+  let count = 0
+  for (let i = 0; i < Math.max(pings.length, losses.length); i++) {
+    const value = sampleAvailability(pings[i], losses[i])
+    if (value === null) continue
+    total += value
+    count++
+  }
+  const average = count ? total / count : sampleAvailability(latestPing, latestLoss)
+  return average === null ? null : Math.floor(average * 10) / 10
+}

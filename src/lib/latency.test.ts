@@ -1,5 +1,5 @@
-import { test } from "vitest"
-import { blockTier } from "./latency.ts"
+import { expect, test } from "vitest"
+import { availabilityBlockTier, computeProbeAvailability, blockTier } from "./latency.ts"
 
 test("latency block tier thresholds", () => {
 let failed = 0
@@ -34,4 +34,20 @@ eq(blockTier(120, null), { tone: "warn", depth: 0 }, "没有常态可比")
 if (failed) {
   throw new Error(`${failed} items failed in latency.test.ts`)
 }
+})
+
+test("availability colors and loss thresholds", () => {
+  expect([undefined, 0, 0.9, 1, 19.9, 20, 33, 100].map((loss) =>
+    availabilityBlockTier(loss === undefined ? undefined : 267, loss).tone
+  )).toEqual(["none", "ok", "ok", "warn", "warn", "hot", "hot", "timeout"])
+  expect(availabilityBlockTier(null, 0).tone).toBe("timeout")
+})
+
+test("availability ignores gaps, prefers measured loss, and floors the mean", () => {
+  expect(computeProbeAvailability([267, null, undefined], [0, 33], null, 100)).toBe(83.5)
+  expect(computeProbeAvailability([null, null], [], 267, 0)).toBe(0)
+  expect(computeProbeAvailability([0, null], [101, -1], undefined, undefined)).toBe(50)
+  expect(computeProbeAvailability([], [], 267, 0.04)).toBe(99.9)
+  expect(computeProbeAvailability([], [], null, undefined)).toBe(0)
+  expect(computeProbeAvailability([], [], undefined, undefined)).toBeNull()
 })
