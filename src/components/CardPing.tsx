@@ -1141,26 +1141,29 @@ function ProbeBlocks({ line, realtimeOnly, summary, className }: { line: ProbeLi
   )
 }
 
-export function ProxyPing({ samples, latest, availability }: {
-  samples: ProxySample[]; latest: ProbeLine["latest"]; availability: number | null
+export function ProxyPing({ samples, latest, total, availability }: {
+  samples: ProxySample[]; total: ProbeLine["latest"]; latest: ProbeLine["latest"]; availability: number | null
 }) {
   const { metric } = useContext(PingConfig)
   const recent = samples.slice(-20)
-  const typical = median(recent.flatMap(s => s.ok && s.latencyMs != null ? [s.latencyMs] : []))
+  const typical = median(recent.flatMap(s => s.ok && s.tcpMs != null ? [s.tcpMs] : []))
   const label = t("近 {n} 小时连通可用率", { n: 2 }) + " " + (availability == null ? "—" : availability + "%")
+  const timings = (tcp: ProbeLine["latest"], request: ProbeLine["latest"]) =>
+    t("TCP 建连") + " " + ms(tcp) + "\n" + t("完整请求") + " " + ms(request)
   const legend = metric === "latency" ? toneLegend() : t("绿 连通 · 红 失败 · 灰 未采样")
   return (
     <div className="flex items-center gap-3 text-xs">
       <span role="img" aria-label={label + " · " + legend} className="flex h-3 min-w-0 flex-1 gap-px">
         {Array.from({ length: 20 }, (_, i) => {
           const sample = recent[i + recent.length - 20]
-          const value = !sample ? undefined : sample.ok ? sample.latencyMs ?? undefined : null
+          const value = !sample ? undefined : sample.ok ? sample.tcpMs ?? undefined : null
           const tier = metric === "latency" ? blockTier(value, typical) : availabilityBlockTier(value, sample?.ok ? 0 : undefined)
-          const tip = sample ? hhmm(sample.ts) + " · " + ms(value) : t("未采样")
+          const tip = sample ? hhmm(sample.ts) + " · " + timings(value, sample.latencyMs) : t("未采样")
           return <span key={i} className={cn("flex-1 rounded-[1px]", shade(tier))} data-tip={tip + "\n" + label + "\n" + legend} />
         })}
       </span>
-      <span className={cn("tnum whitespace-nowrap", latencyTone(latest))} data-tip={label}>
+      <span className={cn("tnum whitespace-nowrap", latencyTone(latest))} data-tip={timings(latest, total) + "\n" + label}>
+        TCP{" "}
         <LatestValue line={{ latest, availability, loss: undefined }} />
       </span>
     </div>

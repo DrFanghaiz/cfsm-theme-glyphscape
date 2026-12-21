@@ -89,7 +89,7 @@ export function ProxyEndpoints({ aliases, onSnapshot }: {
                 <span>{[p.countryCode, p.city].filter(Boolean).join(" · ")}</span>
                 <span className={badge}>{network}</span>
               </div>
-              <ProxyPing samples={p.samples} latest={online || offline ? p.latencyMs : undefined} availability={p.availabilityPct} />
+              <ProxyPing samples={p.samples} latest={offline ? null : online ? p.tcpMs ?? undefined : undefined} total={online || offline ? p.latencyMs : undefined} availability={p.availabilityPct} />
               <div className="mt-auto space-y-2 border-t pt-3 text-xs text-muted-foreground">
                 <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="min-w-0 flex-1">{[asn, p.asnOrg || vendor?.note, networkClass].filter(Boolean).join(" · ")}</span>

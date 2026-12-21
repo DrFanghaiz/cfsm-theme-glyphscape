@@ -13,7 +13,7 @@ const snapshot = {
   providers: [{ id: "a", name: "Vendor", status: "active", daysRemaining: 2 }],
   proxies: [2, 6, 7].map((daysRemaining, i) => ({
     id: String(i), alias: "US-" + i, provider: "a", status: "online", daysRemaining,
-    latencyMs: 267, availabilityPct: 100, samples: [{ ts: 1700000000, ok: true, latencyMs: 267 }],
+    tcpMs: 62, latencyMs: 267, availabilityPct: 100, samples: [{ ts: 1700000000, ok: true, tcpMs: 62, latencyMs: 267 }],
   })),
 }
 const host = document.createElement("div")
@@ -44,9 +44,11 @@ it("renders three read-only cards and follows both ping preferences without refe
   expect(host.querySelectorAll('[role="img"] > span')).toHaveLength(60)
   const last = () => host.querySelector('[role="img"] > span:last-child')!.className
   expect(last()).toContain("bg-online")
-  expect(host.textContent).toContain("267 ms · 100%")
+  expect(host.textContent).toContain("TCP 62 ms · 100%")
+  expect(host.querySelector('[role="img"] > span:last-child')?.getAttribute("data-tip")).toContain("完整请求 267 ms")
+  expect(host.querySelector('[role="img"] + span')?.getAttribute("data-tip")).toContain("TCP 建连 62 ms")
   await render("latency", false)
-  expect(last()).toContain("bg-hot")
+  expect(last()).toContain("bg-online")
   expect(host.textContent).not.toContain("100%")
   expect(request).toHaveBeenCalledTimes(1)
   expect(request).toHaveBeenCalledWith("/api/proxies/public", expect.objectContaining({ credentials: "omit" }))

@@ -283,6 +283,8 @@ const en: Record<string, string> = {
   "类型未知": "Type unknown",
   "数据陈旧": "Stale",
   "更新于 {n} 分钟前": "Updated {n} min ago",
+  "TCP 建连": "TCP connect",
+  "完整请求": "Full request",
   "绿 连通 · 红 失败 · 灰 未采样": "Green online · Red failed · Gray unsampled",
   "显示三网延迟": "Show latency",
   "显示节点价格与剩余": "Show prices and remaining",

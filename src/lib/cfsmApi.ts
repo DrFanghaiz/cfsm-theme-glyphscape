@@ -8,7 +8,7 @@ import type {
 import { getApiBases } from './cfsmConfig'
 import { clearTurnstileCache, httpRequest, setTurnstileToken, type RequestOptions } from './cfsmHttp'
 
-export type ProxySample = { ts: number; ok: boolean; latencyMs: number | null }
+export type ProxySample = { ts: number; ok: boolean; tcpMs?: number | null; latencyMs: number | null }
 export type ProxySnapshot = {
   updatedAt: number | string
   providers: {
@@ -19,7 +19,7 @@ export type ProxySnapshot = {
     id: string; alias: string; provider: string; status: string; countryCode?: string; city?: string
     networkType?: string; asn?: number | string; asnType?: string | null; asnOrg?: string | null; daysRemaining?: number | null
     purityLevel?: "clean" | "caution" | "risk" | "unknown"; purityFlags?: string[]
-    samples: ProxySample[]; latencyMs: number | null; availabilityPct: number | null
+    samples: ProxySample[]; tcpMs?: number | null; latencyMs: number | null; availabilityPct: number | null
   }[]
 }
 
